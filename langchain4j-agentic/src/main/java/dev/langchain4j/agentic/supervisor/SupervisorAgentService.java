@@ -14,9 +14,9 @@ public interface SupervisorAgentService<T> {
 
     SupervisorAgentService<T> chatModel(ChatModel chatModel);
 
-    SupervisorAgentService<T> name(String outputName);
+    SupervisorAgentService<T> name(String name);
 
-    SupervisorAgentService<T> description(String outputName);
+    SupervisorAgentService<T> description(String description);
 
     SupervisorAgentService<T> outputName(String outputName);
 
@@ -37,4 +37,103 @@ public interface SupervisorAgentService<T> {
     SupervisorAgentService<T> output(Function<AgenticScope, Object> output);
 
     SupervisorAgentService<T> errorHandler(Function<ErrorContext, ErrorRecoveryResult> errorHandler);
+
+    final class Builder<T> implements SupervisorAgentService<T> {
+        private final SupervisorAgentServiceImpl<T> delegate;
+
+        private Builder(SupervisorAgentServiceImpl<T> delegate) {
+            this.delegate = delegate;
+        }
+
+        public static Builder<SupervisorAgent> create() {
+            return new Builder<>(SupervisorAgentServiceImpl.builderImpl());
+        }
+
+        public static <T> Builder<T> create(Class<T> agentServiceClass) {
+            return new Builder<>(SupervisorAgentServiceImpl.builderImpl(agentServiceClass));
+        }
+
+        @Override
+        public T build() {
+            return delegate.build();
+        }
+
+        @Override
+        public Builder<T> chatModel(ChatModel chatModel) {
+            delegate.chatModel(chatModel);
+            return this;
+        }
+
+        @Override
+        public Builder<T> name(String name) {
+            delegate.name(name);
+            return this;
+        }
+
+        @Override
+        public Builder<T> description(String description) {
+            delegate.description(description);
+            return this;
+        }
+
+        @Override
+        public Builder<T> outputName(String outputName) {
+            delegate.outputName(outputName);
+            return this;
+        }
+
+        @Override
+        public Builder<T> requestGenerator(Function<AgenticScope, String> requestGenerator) {
+            delegate.requestGenerator(requestGenerator);
+            return this;
+        }
+
+        @Override
+        public Builder<T> contextGenerationStrategy(SupervisorContextStrategy contextStrategy) {
+            delegate.contextGenerationStrategy(contextStrategy);
+            return this;
+        }
+
+        @Override
+        public Builder<T> responseStrategy(SupervisorResponseStrategy responseStrategy) {
+            delegate.responseStrategy(responseStrategy);
+            return this;
+        }
+
+        @Override
+        public Builder<T> supervisorContext(String supervisorContext) {
+            delegate.supervisorContext(supervisorContext);
+            return this;
+        }
+
+        @Override
+        public Builder<T> subAgents(Object... agents) {
+            delegate.subAgents(agents);
+            return this;
+        }
+
+        @Override
+        public Builder<T> subAgents(List<AgentExecutor> agentExecutors) {
+            delegate.subAgents(agentExecutors);
+            return this;
+        }
+
+        @Override
+        public Builder<T> maxAgentsInvocations(int maxAgentsInvocations) {
+            delegate.maxAgentsInvocations(maxAgentsInvocations);
+            return this;
+        }
+
+        @Override
+        public Builder<T> output(Function<AgenticScope, Object> output) {
+            delegate.output(output);
+            return this;
+        }
+
+        @Override
+        public Builder<T> errorHandler(Function<ErrorContext, ErrorRecoveryResult> errorHandler) {
+            delegate.errorHandler(errorHandler);
+            return this;
+        }
+    }
 }

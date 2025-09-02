@@ -2,8 +2,8 @@ package dev.langchain4j.agentic.workflow;
 
 import dev.langchain4j.agentic.agent.ErrorContext;
 import dev.langchain4j.agentic.agent.ErrorRecoveryResult;
-import dev.langchain4j.agentic.scope.AgenticScope;
 import dev.langchain4j.agentic.internal.AgentExecutor;
+import dev.langchain4j.agentic.scope.AgenticScope;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -18,9 +18,9 @@ public interface WorkflowService<T, W> {
 
     T beforeCall(Consumer<AgenticScope> beforeCall);
 
-    T name(String outputName);
+    T name(String name);
 
-    T description(String outputName);
+    T description(String description);
 
     T outputName(String outputName);
 

@@ -8,46 +8,45 @@ import dev.langchain4j.agentic.workflow.SequentialAgentService;
 import dev.langchain4j.agentic.workflow.WorkflowAgentsBuilder;
 
 public enum WorkflowAgentsBuilderImpl implements WorkflowAgentsBuilder {
-
     INSTANCE;
 
     @Override
-    public SequentialAgentService<UntypedAgent> sequenceBuilder() {
-        return SequentialAgentServiceImpl.builder();
+    public SequentialAgentService.Builder<UntypedAgent> sequenceBuilder() {
+        return SequentialAgentService.Builder.create();
     }
 
     @Override
-    public <T> SequentialAgentService<T> sequenceBuilder(final Class<T> agentServiceClass) {
-        return SequentialAgentServiceImpl.builder(agentServiceClass);
+    public <T> SequentialAgentService.Builder<T> sequenceBuilder(final Class<T> agentServiceClass) {
+        return SequentialAgentService.Builder.create(agentServiceClass);
     }
 
     @Override
-    public ParallelAgentService<UntypedAgent> parallelBuilder() {
-        return ParallelAgentServiceImpl.builder();
+    public ParallelAgentService.Builder<UntypedAgent> parallelBuilder() {
+        return ParallelAgentService.Builder.create();
     }
 
     @Override
-    public <T> ParallelAgentService<T> parallelBuilder(final Class<T> agentServiceClass) {
-        return ParallelAgentServiceImpl.builder(agentServiceClass);
+    public <T> ParallelAgentService.Builder<T> parallelBuilder(final Class<T> agentServiceClass) {
+        return ParallelAgentService.Builder.create(agentServiceClass);
     }
 
     @Override
-    public LoopAgentService<UntypedAgent> loopBuilder() {
-        return LoopAgentServiceImpl.builder();
+    public LoopAgentService.Builder<UntypedAgent> loopBuilder() {
+        return LoopAgentService.Builder.create();
     }
 
     @Override
-    public <T> LoopAgentService<T> loopBuilder(final Class<T> agentServiceClass) {
-        return LoopAgentServiceImpl.builder(agentServiceClass);
+    public <T> LoopAgentService.Builder<T> loopBuilder(final Class<T> agentServiceClass) {
+        return LoopAgentService.Builder.create(agentServiceClass);
     }
 
     @Override
-    public ConditionalAgentService<UntypedAgent> conditionalBuilder() {
-        return ConditionalAgentServiceImpl.builder();
+    public ConditionalAgentService.Builder<UntypedAgent> conditionalBuilder() {
+        return ConditionalAgentService.Builder.create();
     }
 
     @Override
-    public <T> ConditionalAgentService<T> conditionalBuilder(final Class<T> agentServiceClass) {
-        return ConditionalAgentServiceImpl.builder(agentServiceClass);
+    public <T> ConditionalAgentService.Builder<T> conditionalBuilder(final Class<T> agentServiceClass) {
+        return ConditionalAgentService.Builder.create(agentServiceClass);
     }
 }

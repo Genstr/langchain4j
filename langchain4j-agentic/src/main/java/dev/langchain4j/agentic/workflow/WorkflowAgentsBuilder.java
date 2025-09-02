@@ -3,15 +3,19 @@ package dev.langchain4j.agentic.workflow;
 import dev.langchain4j.agentic.UntypedAgent;
 
 public interface WorkflowAgentsBuilder {
-    SequentialAgentService<UntypedAgent> sequenceBuilder();
-    <T> SequentialAgentService<T> sequenceBuilder(Class<T> agentServiceClass);
+    SequentialAgentService.Builder<UntypedAgent> sequenceBuilder();
 
-    ParallelAgentService<UntypedAgent> parallelBuilder();
-    <T> ParallelAgentService<T> parallelBuilder(Class<T> agentServiceClass);
+    <T> SequentialAgentService.Builder<T> sequenceBuilder(Class<T> agentServiceClass);
 
-    LoopAgentService<UntypedAgent> loopBuilder();
-    <T> LoopAgentService<T> loopBuilder(Class<T> agentServiceClass);
+    ParallelAgentService.Builder<UntypedAgent> parallelBuilder();
 
-    ConditionalAgentService<UntypedAgent> conditionalBuilder();
-    <T> ConditionalAgentService<T> conditionalBuilder(Class<T> agentServiceClass);
+    <T> ParallelAgentService.Builder<T> parallelBuilder(Class<T> agentServiceClass);
+
+    LoopAgentService.Builder<UntypedAgent> loopBuilder();
+
+    <T> LoopAgentService.Builder<T> loopBuilder(Class<T> agentServiceClass);
+
+    ConditionalAgentService.Builder<UntypedAgent> conditionalBuilder();
+
+    <T> ConditionalAgentService.Builder<T> conditionalBuilder(Class<T> agentServiceClass);
 }

@@ -1,5 +1,7 @@
 package dev.langchain4j.agentic.supervisor;
 
+import static dev.langchain4j.agentic.internal.AgentUtil.validateAgentClass;
+
 import dev.langchain4j.agentic.internal.AbstractAgentInvocationHandler;
 import dev.langchain4j.agentic.internal.AbstractService;
 import dev.langchain4j.agentic.internal.AgentExecutor;
@@ -23,8 +25,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static dev.langchain4j.agentic.internal.AgentUtil.validateAgentClass;
 
 public class SupervisorAgentServiceImpl<T> extends AbstractService<T, SupervisorAgentServiceImpl<T>>
         implements SupervisorAgentService<T> {
@@ -66,6 +66,7 @@ public class SupervisorAgentServiceImpl<T> extends AbstractService<T, Supervisor
         return build(null);
     }
 
+    @SuppressWarnings("unchecked")
     T build(DefaultAgenticScope agenticScope) {
         return (T) Proxy.newProxyInstance(
                 agentServiceClass.getClassLoader(),
@@ -191,6 +192,15 @@ public class SupervisorAgentServiceImpl<T> extends AbstractService<T, Supervisor
     }
 
     public static <T> SupervisorAgentService<T> builder(Class<T> agentServiceClass) {
+        return new SupervisorAgentServiceImpl<>(agentServiceClass, validateAgentClass(agentServiceClass, false));
+    }
+
+    // Impl-typed builders for internal builder wrapper usage
+    public static SupervisorAgentServiceImpl<SupervisorAgent> builderImpl() {
+        return new SupervisorAgentServiceImpl<>(SupervisorAgent.class, null);
+    }
+
+    public static <T> SupervisorAgentServiceImpl<T> builderImpl(Class<T> agentServiceClass) {
         return new SupervisorAgentServiceImpl<>(agentServiceClass, validateAgentClass(agentServiceClass, false));
     }
 

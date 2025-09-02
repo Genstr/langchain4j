@@ -1,42 +1,47 @@
 package dev.langchain4j.agentic;
 
+import static dev.langchain4j.agentic.internal.AgentUtil.agentToExecutor;
+import static dev.langchain4j.agentic.internal.AgentUtil.getAnnotatedMethodOnClass;
+import static dev.langchain4j.agentic.internal.AgentUtil.methodInvocationArguments;
+import static dev.langchain4j.agentic.internal.AgentUtil.validateAgentClass;
+import static dev.langchain4j.internal.Utils.isNullOrBlank;
+
 import dev.langchain4j.agentic.agent.AgentBuilder;
 import dev.langchain4j.agentic.agent.ErrorContext;
 import dev.langchain4j.agentic.agent.ErrorRecoveryResult;
+import dev.langchain4j.agentic.declarative.ActivationCondition;
 import dev.langchain4j.agentic.declarative.ChatMemoryProviderSupplier;
 import dev.langchain4j.agentic.declarative.ChatMemorySupplier;
+import dev.langchain4j.agentic.declarative.ChatModelSupplier;
+import dev.langchain4j.agentic.declarative.ConditionalAgent;
 import dev.langchain4j.agentic.declarative.ContentRetrieverSupplier;
 import dev.langchain4j.agentic.declarative.ErrorHandler;
-import dev.langchain4j.agentic.declarative.RetrievalAugmentorSupplier;
-import dev.langchain4j.agentic.declarative.ToolProviderSupplier;
-import dev.langchain4j.agentic.declarative.ToolsSupplier;
-import dev.langchain4j.agentic.scope.AgenticScope;
-import dev.langchain4j.agentic.declarative.ActivationCondition;
-import dev.langchain4j.agentic.declarative.ConditionalAgent;
-import dev.langchain4j.agentic.declarative.ParallelExecutor;
 import dev.langchain4j.agentic.declarative.ExitCondition;
 import dev.langchain4j.agentic.declarative.LoopAgent;
 import dev.langchain4j.agentic.declarative.Output;
 import dev.langchain4j.agentic.declarative.ParallelAgent;
+import dev.langchain4j.agentic.declarative.ParallelExecutor;
+import dev.langchain4j.agentic.declarative.RetrievalAugmentorSupplier;
 import dev.langchain4j.agentic.declarative.SequenceAgent;
 import dev.langchain4j.agentic.declarative.SubAgent;
-import dev.langchain4j.agentic.declarative.ChatModelSupplier;
 import dev.langchain4j.agentic.declarative.SupervisorRequest;
+import dev.langchain4j.agentic.declarative.ToolProviderSupplier;
+import dev.langchain4j.agentic.declarative.ToolsSupplier;
 import dev.langchain4j.agentic.internal.A2AClientBuilder;
 import dev.langchain4j.agentic.internal.A2AService;
 import dev.langchain4j.agentic.internal.AgentExecutor;
-import dev.langchain4j.agentic.internal.AgentSpecification;
 import dev.langchain4j.agentic.internal.AgentInvoker;
+import dev.langchain4j.agentic.internal.AgentSpecification;
+import dev.langchain4j.agentic.scope.AgenticScope;
 import dev.langchain4j.agentic.supervisor.SupervisorAgent;
 import dev.langchain4j.agentic.supervisor.SupervisorAgentService;
-import dev.langchain4j.agentic.supervisor.SupervisorAgentServiceImpl;
 import dev.langchain4j.agentic.workflow.ConditionalAgentService;
 import dev.langchain4j.agentic.workflow.HumanInTheLoop;
 import dev.langchain4j.agentic.workflow.LoopAgentService;
-import dev.langchain4j.agentic.workflow.WorkflowService;
 import dev.langchain4j.agentic.workflow.ParallelAgentService;
 import dev.langchain4j.agentic.workflow.SequentialAgentService;
 import dev.langchain4j.agentic.workflow.WorkflowAgentsBuilder;
+import dev.langchain4j.agentic.workflow.WorkflowService;
 import dev.langchain4j.agentic.workflow.impl.WorkflowAgentsBuilderImpl;
 import dev.langchain4j.memory.ChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
@@ -55,21 +60,14 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import static dev.langchain4j.agentic.internal.AgentUtil.agentToExecutor;
-import static dev.langchain4j.agentic.internal.AgentUtil.getAnnotatedMethodOnClass;
-import static dev.langchain4j.agentic.internal.AgentUtil.methodInvocationArguments;
-import static dev.langchain4j.agentic.internal.AgentUtil.validateAgentClass;
-import static dev.langchain4j.internal.Utils.isNullOrBlank;
-
 /**
  * Provides static factory methods to create and configure various types of agent services.
  */
 public class AgenticServices {
 
-    private AgenticServices() { }
+    private AgenticServices() {}
 
     private enum WorkflowBuilderProvider {
-
         INSTANCE;
 
         private WorkflowAgentsBuilder workflowAgentsBuilder;
@@ -79,8 +77,7 @@ public class AgenticServices {
         }
 
         private static WorkflowAgentsBuilder loadWorkflowAgentsBuilder() {
-            ServiceLoader<WorkflowAgentsBuilder> loader =
-                    ServiceLoader.load(WorkflowAgentsBuilder.class);
+            ServiceLoader<WorkflowAgentsBuilder> loader = ServiceLoader.load(WorkflowAgentsBuilder.class);
 
             for (WorkflowAgentsBuilder builder : loader) {
                 return builder; // Return the first builder found
@@ -123,8 +120,11 @@ public class AgenticServices {
 
     /**
      * Creates a builder for an untyped agent implementing a workflow sequence of its subagents.
+     *
+     * @deprecated Use {@link #sequentialAgentBuilder()} instead.
      */
-    public static SequentialAgentService<UntypedAgent> sequenceBuilder() {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static SequentialAgentService.Builder<UntypedAgent> sequenceBuilder() {
         return workflowAgentsBuilder().sequenceBuilder();
     }
 
@@ -133,15 +133,20 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated Use {@link #sequentialAgentBuilder(Class)} instead.
      */
-    public static <T> SequentialAgentService<T> sequenceBuilder(Class<T> agentServiceClass) {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static <T> SequentialAgentService.Builder<T> sequenceBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().sequenceBuilder(agentServiceClass);
     }
 
     /**
      * Creates a builder for an untyped agent implementing a parallel workflow of its subagents.
+     *
+     * @deprecated Use {@link #parallelAgentBuilder()} instead.
      */
-    public static ParallelAgentService<UntypedAgent> parallelBuilder() {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static ParallelAgentService.Builder<UntypedAgent> parallelBuilder() {
         return workflowAgentsBuilder().parallelBuilder();
     }
 
@@ -150,15 +155,20 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated Use {@link #parallelAgentBuilder(Class)} instead.
      */
-    public static <T> ParallelAgentService<T> parallelBuilder(Class<T> agentServiceClass) {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static <T> ParallelAgentService.Builder<T> parallelBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().parallelBuilder(agentServiceClass);
     }
 
     /**
      * Creates a builder for an untyped agent implementing a loop workflow of its subagents.
+     *
+     * @deprecated Use {@link #loopAgentBuilder()} instead.
      */
-    public static LoopAgentService<UntypedAgent> loopBuilder() {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static LoopAgentService.Builder<UntypedAgent> loopBuilder() {
         return workflowAgentsBuilder().loopBuilder();
     }
 
@@ -167,15 +177,20 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated Use {@link #loopAgentBuilder(Class)} instead.
      */
-    public static <T> LoopAgentService<T> loopBuilder(Class<T> agentServiceClass) {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static <T> LoopAgentService.Builder<T> loopBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().loopBuilder(agentServiceClass);
     }
 
     /**
      * Creates a builder for an untyped agent implementing a conditional workflow of its subagents.
+     *
+     * @deprecated Use {@link #conditionalAgentBuilder()} instead.
      */
-    public static ConditionalAgentService<UntypedAgent> conditionalBuilder() {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static ConditionalAgentService.Builder<UntypedAgent> conditionalBuilder() {
         return workflowAgentsBuilder().conditionalBuilder();
     }
 
@@ -184,17 +199,22 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated Use {@link #conditionalAgentBuilder(Class)} instead.
      */
-    public static <T> ConditionalAgentService<T> conditionalBuilder(Class<T> agentServiceClass) {
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static <T> ConditionalAgentService.Builder<T> conditionalBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().conditionalBuilder(agentServiceClass);
     }
 
     /**
      * Creates a builder for a supervisor agent service that can be used to manage and supervise other agents.
      * This is useful for building complex agentic systems where one agent oversees the execution of others.
+     *
+     * @deprecated Use {@link #supervisorAgentBuilder()} instead.
      */
-    public static SupervisorAgentService<SupervisorAgent> supervisorBuilder() {
-        return SupervisorAgentServiceImpl.builder();
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static SupervisorAgentService.Builder<SupervisorAgent> supervisorBuilder() {
+        return SupervisorAgentService.Builder.create();
     }
 
     /**
@@ -202,9 +222,83 @@ public class AgenticServices {
      * This is useful for building complex agentic systems where one agent oversees the execution of others.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated Use {@link #supervisorAgentBuilder(Class)} instead.
      */
-    public static <T> SupervisorAgentService<T> supervisorBuilder(Class<T> agentServiceClass) {
-        return SupervisorAgentServiceImpl.builder(agentServiceClass);
+    @Deprecated(since = "2.0", forRemoval = true)
+    public static <T> SupervisorAgentService.Builder<T> supervisorBuilder(Class<T> agentServiceClass) {
+        return SupervisorAgentService.Builder.create(agentServiceClass);
+    }
+
+    // New method names following the <XXX Agent>Builder convention
+
+    /**
+     * New name for sequence builder. Creates a builder for an untyped sequential workflow agent.
+     */
+    public static SequentialAgentService.Builder<UntypedAgent> sequentialAgentBuilder() {
+        return workflowAgentsBuilder().sequenceBuilder();
+    }
+
+    /**
+     * New name for sequence builder. Creates a builder for a sequential workflow agent with a given service class.
+     */
+    public static <T> SequentialAgentService.Builder<T> sequentialAgentBuilder(Class<T> agentServiceClass) {
+        return workflowAgentsBuilder().sequenceBuilder(agentServiceClass);
+    }
+
+    /**
+     * New name for parallel builder. Creates a builder for an untyped parallel workflow agent.
+     */
+    public static ParallelAgentService.Builder<UntypedAgent> parallelAgentBuilder() {
+        return workflowAgentsBuilder().parallelBuilder();
+    }
+
+    /**
+     * New name for parallel builder. Creates a builder for a parallel workflow agent with a given service class.
+     */
+    public static <T> ParallelAgentService.Builder<T> parallelAgentBuilder(Class<T> agentServiceClass) {
+        return workflowAgentsBuilder().parallelBuilder(agentServiceClass);
+    }
+
+    /**
+     * New name for loop builder. Creates a builder for an untyped loop workflow agent.
+     */
+    public static LoopAgentService.Builder<UntypedAgent> loopAgentBuilder() {
+        return workflowAgentsBuilder().loopBuilder();
+    }
+
+    /**
+     * New name for loop builder. Creates a builder for a loop workflow agent with a given service class.
+     */
+    public static <T> LoopAgentService.Builder<T> loopAgentBuilder(Class<T> agentServiceClass) {
+        return workflowAgentsBuilder().loopBuilder(agentServiceClass);
+    }
+
+    /**
+     * New name for conditional builder. Creates a builder for an untyped conditional workflow agent.
+     */
+    public static ConditionalAgentService.Builder<UntypedAgent> conditionalAgentBuilder() {
+        return workflowAgentsBuilder().conditionalBuilder();
+    }
+
+    /**
+     * New name for conditional builder. Creates a builder for a conditional workflow agent with a given service class.
+     */
+    public static <T> ConditionalAgentService.Builder<T> conditionalAgentBuilder(Class<T> agentServiceClass) {
+        return workflowAgentsBuilder().conditionalBuilder(agentServiceClass);
+    }
+
+    /**
+     * New name for supervisor builder. Creates a builder for a supervisor agent service.
+     */
+    public static SupervisorAgentService.Builder<SupervisorAgent> supervisorAgentBuilder() {
+        return SupervisorAgentService.Builder.create();
+    }
+
+    /**
+     * New name for supervisor builder. Creates a builder for a supervisor agent service with a given service class.
+     */
+    public static <T> SupervisorAgentService.Builder<T> supervisorAgentBuilder(Class<T> agentServiceClass) {
+        return SupervisorAgentService.Builder.create(agentServiceClass);
     }
 
     /**
@@ -276,7 +370,8 @@ public class AgenticServices {
             return buildParallelAgent(agentServiceClass, parallelMethod.get(), chatModel);
         }
 
-        Optional<Method> supervisorMethod = getAnnotatedMethodOnClass(agentServiceClass, dev.langchain4j.agentic.declarative.SupervisorAgent.class);
+        Optional<Method> supervisorMethod =
+                getAnnotatedMethodOnClass(agentServiceClass, dev.langchain4j.agentic.declarative.SupervisorAgent.class);
         if (supervisorMethod.isPresent()) {
             return buildSupervisorAgent(agentServiceClass, supervisorMethod.get(), chatModel);
         }
@@ -286,10 +381,16 @@ public class AgenticServices {
 
     private static <T> T buildSequentialAgent(Class<T> agentServiceClass, Method agentMethod, ChatModel chatModel) {
         SequenceAgent sequenceAgent = agentMethod.getAnnotation(SequenceAgent.class);
-        var builder = sequenceBuilder(agentServiceClass)
-                .subAgents(createSubagents(sequenceAgent.subAgents(), chatModel));
+        var builder =
+                sequenceBuilder(agentServiceClass).subAgents(createSubagents(sequenceAgent.subAgents(), chatModel));
 
-        buildAgentSpecs(agentServiceClass, agentMethod, sequenceAgent.name(), sequenceAgent.description(), sequenceAgent.outputName(), builder);
+        buildAgentSpecs(
+                agentServiceClass,
+                agentMethod,
+                sequenceAgent.name(),
+                sequenceAgent.description(),
+                sequenceAgent.outputName(),
+                builder);
         buildErrorHandler(agentServiceClass).ifPresent(builder::errorHandler);
 
         return builder.build();
@@ -301,7 +402,13 @@ public class AgenticServices {
                 .subAgents(createSubagents(loopAgent.subAgents(), chatModel))
                 .maxIterations(loopAgent.maxIterations());
 
-        buildAgentSpecs(agentServiceClass, agentMethod, loopAgent.name(), loopAgent.description(), loopAgent.outputName(), builder);
+        buildAgentSpecs(
+                agentServiceClass,
+                agentMethod,
+                loopAgent.name(),
+                loopAgent.description(),
+                loopAgent.outputName(),
+                builder);
         buildErrorHandler(agentServiceClass).ifPresent(builder::errorHandler);
 
         predicateMethod(agentServiceClass, method -> method.isAnnotationPresent(ExitCondition.class))
@@ -315,14 +422,21 @@ public class AgenticServices {
         ConditionalAgent conditionalAgent = agentMethod.getAnnotation(ConditionalAgent.class);
         var builder = conditionalBuilder(agentServiceClass);
 
-        buildAgentSpecs(agentServiceClass, agentMethod, conditionalAgent.name(), conditionalAgent.description(), conditionalAgent.outputName(), builder);
+        buildAgentSpecs(
+                agentServiceClass,
+                agentMethod,
+                conditionalAgent.name(),
+                conditionalAgent.description(),
+                conditionalAgent.outputName(),
+                builder);
         buildErrorHandler(agentServiceClass).ifPresent(builder::errorHandler);
 
         for (SubAgent subagent : conditionalAgent.subAgents()) {
             predicateMethod(agentServiceClass, method -> {
-                ActivationCondition activationCondition = method.getAnnotation(ActivationCondition.class);
-                return activationCondition != null && Arrays.asList(activationCondition.value()).contains(subagent.type());
-            })
+                        ActivationCondition activationCondition = method.getAnnotation(ActivationCondition.class);
+                        return activationCondition != null
+                                && Arrays.asList(activationCondition.value()).contains(subagent.type());
+                    })
                     .map(AgenticServices::agenticScopePredicate)
                     .ifPresent(condition -> builder.subAgent(condition, createSubagent(subagent, chatModel)));
         }
@@ -332,15 +446,23 @@ public class AgenticServices {
 
     private static <T> T buildParallelAgent(Class<T> agentServiceClass, Method agentMethod, ChatModel chatModel) {
         ParallelAgent parallelAgent = agentMethod.getAnnotation(ParallelAgent.class);
-        var builder = parallelBuilder(agentServiceClass)
-                .subAgents(createSubagents(parallelAgent.subAgents(), chatModel));
+        var builder =
+                parallelBuilder(agentServiceClass).subAgents(createSubagents(parallelAgent.subAgents(), chatModel));
 
-        buildAgentSpecs(agentServiceClass, agentMethod, parallelAgent.name(), parallelAgent.description(), parallelAgent.outputName(), builder);
+        buildAgentSpecs(
+                agentServiceClass,
+                agentMethod,
+                parallelAgent.name(),
+                parallelAgent.description(),
+                parallelAgent.outputName(),
+                builder);
         buildErrorHandler(agentServiceClass).ifPresent(builder::errorHandler);
 
-        selectMethod(agentServiceClass, method -> method.isAnnotationPresent(ParallelExecutor.class) &&
-                Executor.class.isAssignableFrom(method.getReturnType()) &&
-                method.getParameterCount() == 0)
+        selectMethod(
+                        agentServiceClass,
+                        method -> method.isAnnotationPresent(ParallelExecutor.class)
+                                && Executor.class.isAssignableFrom(method.getReturnType())
+                                && method.getParameterCount() == 0)
                 .map(method -> {
                     try {
                         return (Executor) method.invoke(null);
@@ -353,7 +475,13 @@ public class AgenticServices {
         return builder.build();
     }
 
-    private static <T> void buildAgentSpecs(Class<T> agentServiceClass, Method agentMethod, String name, String description, String outputName, WorkflowService<?, ?> builder) {
+    private static <T> void buildAgentSpecs(
+            Class<T> agentServiceClass,
+            Method agentMethod,
+            String name,
+            String description,
+            String outputName,
+            WorkflowService<?, ?> builder) {
         if (!isNullOrBlank(name)) {
             builder.name(name);
         } else {
@@ -372,7 +500,8 @@ public class AgenticServices {
     }
 
     private static <T> T buildSupervisorAgent(Class<T> agentServiceClass, Method agentMethod, ChatModel chatModel) {
-        dev.langchain4j.agentic.declarative.SupervisorAgent supervisorAgent = agentMethod.getAnnotation(dev.langchain4j.agentic.declarative.SupervisorAgent.class);
+        dev.langchain4j.agentic.declarative.SupervisorAgent supervisorAgent =
+                agentMethod.getAnnotation(dev.langchain4j.agentic.declarative.SupervisorAgent.class);
         var builder = supervisorBuilder(agentServiceClass)
                 .maxAgentsInvocations(supervisorAgent.maxAgentsInvocations())
                 .contextGenerationStrategy(supervisorAgent.contextStrategy())
@@ -391,14 +520,18 @@ public class AgenticServices {
             builder.outputName(supervisorAgent.outputName());
         }
 
-        selectMethod(agentServiceClass, method -> method.isAnnotationPresent(SupervisorRequest.class) &&
-                method.getReturnType() == String.class)
+        selectMethod(
+                        agentServiceClass,
+                        method -> method.isAnnotationPresent(SupervisorRequest.class)
+                                && method.getReturnType() == String.class)
                 .map(m -> AgenticServices.agenticScopeFunction(m, String.class))
                 .ifPresent(builder::requestGenerator);
 
-        selectMethod(agentServiceClass, method -> method.isAnnotationPresent(ChatModelSupplier.class) &&
-                method.getReturnType() == ChatModel.class &&
-                method.getParameterCount() == 0)
+        selectMethod(
+                        agentServiceClass,
+                        method -> method.isAnnotationPresent(ChatModelSupplier.class)
+                                && method.getReturnType() == ChatModel.class
+                                && method.getParameterCount() == 0)
                 .map(method -> (ChatModel) invokeStatic(method))
                 .ifPresentOrElse(builder::chatModel, () -> builder.chatModel(chatModel));
 
@@ -411,13 +544,16 @@ public class AgenticServices {
         return builder.build();
     }
 
-    private static <T> Optional<Function<ErrorContext, ErrorRecoveryResult>> buildErrorHandler(Class<T> agentServiceClass) {
+    private static <T> Optional<Function<ErrorContext, ErrorRecoveryResult>> buildErrorHandler(
+            Class<T> agentServiceClass) {
         return selectMethod(agentServiceClass, method -> method.isAnnotationPresent(ErrorHandler.class))
                 .map(m -> errorContext -> invokeStatic(m, errorContext));
     }
 
     private static Optional<Method> predicateMethod(Class<?> agentServiceClass, Predicate<Method> methodSelector) {
-        return selectMethod(agentServiceClass, methodSelector.and(m -> (m.getReturnType() == boolean.class || m.getReturnType() == Boolean.class)));
+        return selectMethod(
+                agentServiceClass,
+                methodSelector.and(m -> (m.getReturnType() == boolean.class || m.getReturnType() == Boolean.class)));
     }
 
     private static Optional<Method> selectMethod(Class<?> agentServiceClass, Predicate<Method> methodSelector) {
@@ -430,14 +566,18 @@ public class AgenticServices {
     }
 
     private static Predicate<AgenticScope> agenticScopePredicate(Method predicateMethod) {
-        return agenticScope -> agenticScopeFunction(predicateMethod, boolean.class).apply(agenticScope);
+        return agenticScope ->
+                agenticScopeFunction(predicateMethod, boolean.class).apply(agenticScope);
     }
 
     private static <T> Function<AgenticScope, T> agenticScopeFunction(Method functionMethod, Class<T> targetClass) {
-        boolean isAgenticScopeArg = functionMethod.getParameterCount() == 1 && functionMethod.getParameterTypes()[0] == AgenticScope.class;
+        boolean isAgenticScopeArg =
+                functionMethod.getParameterCount() == 1 && functionMethod.getParameterTypes()[0] == AgenticScope.class;
         return agenticScope -> {
             try {
-                Object[] args = isAgenticScopeArg ? new Object[] {agenticScope} : methodInvocationArguments(agenticScope, functionMethod);
+                Object[] args = isAgenticScopeArg
+                        ? new Object[] {agenticScope}
+                        : methodInvocationArguments(agenticScope, functionMethod);
                 return (T) functionMethod.invoke(null, args);
             } catch (Exception e) {
                 throw new RuntimeException("Error invoking exit condition method: " + functionMethod.getName(), e);
@@ -457,26 +597,23 @@ public class AgenticServices {
             return agentExecutor;
         }
 
-        AgentBuilder<?> agentBuilder = agentBuilder(subagent.type())
-                .outputName(subagent.outputName());
+        AgentBuilder<?> agentBuilder = agentBuilder(subagent.type()).outputName(subagent.outputName());
 
-        getAnnotatedMethodOnClass(subagent.type(), ToolsSupplier.class)
-                .ifPresent(method -> {
-                    checkArguments(method);
-                    Object tools = invokeStatic(method);
-                    if (tools.getClass().isArray()) {
-                        agentBuilder.tools((Object[]) tools);
-                    } else {
-                        agentBuilder.tools(tools);
-                    }
-                });
+        getAnnotatedMethodOnClass(subagent.type(), ToolsSupplier.class).ifPresent(method -> {
+            checkArguments(method);
+            Object tools = invokeStatic(method);
+            if (tools.getClass().isArray()) {
+                agentBuilder.tools((Object[]) tools);
+            } else {
+                agentBuilder.tools(tools);
+            }
+        });
 
-        getAnnotatedMethodOnClass(subagent.type(), ToolProviderSupplier.class)
-                .ifPresent(method -> {
-                    checkArguments(method);
-                    checkReturnType(method, ToolProvider.class);
-                    agentBuilder.toolProvider(invokeStatic(method));
-                });
+        getAnnotatedMethodOnClass(subagent.type(), ToolProviderSupplier.class).ifPresent(method -> {
+            checkArguments(method);
+            checkReturnType(method, ToolProvider.class);
+            agentBuilder.toolProvider(invokeStatic(method));
+        });
 
         getAnnotatedMethodOnClass(subagent.type(), ContentRetrieverSupplier.class)
                 .ifPresent(method -> {
@@ -499,24 +636,25 @@ public class AgenticServices {
                     agentBuilder.chatMemoryProvider(memoryId -> invokeStatic(method, memoryId));
                 });
 
-        getAnnotatedMethodOnClass(subagent.type(), ChatMemorySupplier.class)
-                .ifPresent(method -> {
-                    checkArguments(method);
-                    checkReturnType(method, ChatMemory.class);
-                    agentBuilder.chatMemory(invokeStatic(method));
-                });
+        getAnnotatedMethodOnClass(subagent.type(), ChatMemorySupplier.class).ifPresent(method -> {
+            checkArguments(method);
+            checkReturnType(method, ChatMemory.class);
+            agentBuilder.chatMemory(invokeStatic(method));
+        });
 
         getAnnotatedMethodOnClass(subagent.type(), ChatModelSupplier.class)
-                .ifPresentOrElse(method -> {
+                .ifPresentOrElse(
+                        method -> {
                             checkArguments(method);
                             checkReturnType(method, ChatModel.class);
                             agentBuilder.chatModel(invokeStatic(method));
                         },
                         () -> {
                             if (chatModel == null) {
-                                throw new IllegalArgumentException("ChatModel not provided for subagent " + subagent.type().getName() +
-                                        ". Please provide a ChatModel either through the @ChatModelSupplier annotation on a static method " +
-                                        "or through the parent agent's chatModel parameter.");
+                                throw new IllegalArgumentException("ChatModel not provided for subagent "
+                                        + subagent.type().getName()
+                                        + ". Please provide a ChatModel either through the @ChatModelSupplier annotation on a static method "
+                                        + "or through the parent agent's chatModel parameter.");
                             }
                             agentBuilder.chatModel(chatModel);
                         });
@@ -539,11 +677,13 @@ public class AgenticServices {
     private static void checkArguments(Method method, Class<?>... expected) {
         Class<?>[] actual = method.getParameterTypes();
         if (actual.length != expected.length) {
-            throw new IllegalArgumentException("Method " + method + " must have " + expected.length + " arguments: " + Arrays.toString(expected));
+            throw new IllegalArgumentException(
+                    "Method " + method + " must have " + expected.length + " arguments: " + Arrays.toString(expected));
         }
         for (int i = 0; i < expected.length; i++) {
             if (!expected[i].isAssignableFrom(actual[i])) {
-                throw new IllegalArgumentException("Method " + method + " argument " + (i + 1) + " must be of type " + expected[i].getName());
+                throw new IllegalArgumentException(
+                        "Method " + method + " argument " + (i + 1) + " must be of type " + expected[i].getName());
             }
         }
     }
@@ -583,7 +723,8 @@ public class AgenticServices {
             return new AgentExecutor(AgentInvoker.fromMethod(agent, method), agent);
         }
 
-        Optional<Method> supervisorMethod = getAnnotatedMethodOnClass(agentServiceClass, dev.langchain4j.agentic.declarative.SupervisorAgent.class);
+        Optional<Method> supervisorMethod =
+                getAnnotatedMethodOnClass(agentServiceClass, dev.langchain4j.agentic.declarative.SupervisorAgent.class);
         if (supervisorMethod.isPresent()) {
             Method method = supervisorMethod.get();
             AgentSpecification agent = (AgentSpecification) buildSupervisorAgent(agentServiceClass, method, chatModel);
