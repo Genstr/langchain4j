@@ -123,7 +123,12 @@ public class AgenticServices {
 
     /**
      * Creates a builder for an untyped agent implementing a workflow sequence of its subagents.
+     * 
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #sequenceServiceBuilder()} instead.
+     *             This method will be removed in version 2.0.
      */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static SequentialAgentService<UntypedAgent> sequenceBuilder() {
         return workflowAgentsBuilder().sequenceBuilder();
     }
@@ -133,14 +138,42 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #sequenceServiceBuilder(Class)} instead.
+     *             This method will be removed in version 2.0.
      */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static <T> SequentialAgentService<T> sequenceBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().sequenceBuilder(agentServiceClass);
     }
 
     /**
-     * Creates a builder for an untyped agent implementing a parallel workflow of its subagents.
+     * Creates a proper Builder for an untyped agent implementing a workflow sequence of its subagents.
+     * This follows the Java Builder pattern conventions.
      */
+    public static SequentialAgentService.SequentialAgentServiceBuilder<UntypedAgent> sequenceServiceBuilder() {
+        return SequentialAgentService.SequentialAgentServiceBuilder.builder();
+    }
+
+    /**
+     * Creates a proper Builder for an agent implementing a workflow sequence of its subagents
+     * that can be invoked in a strongly typed way through the provided agent service interface.
+     * This follows the Java Builder pattern conventions.
+     *
+     * @param agentServiceClass the class of the agent service
+     */
+    public static <T> SequentialAgentService.SequentialAgentServiceBuilder<T> sequenceServiceBuilder(Class<T> agentServiceClass) {
+        return SequentialAgentService.SequentialAgentServiceBuilder.builder(agentServiceClass);
+    }
+
+    /**
+     * Creates a builder for an untyped agent implementing a parallel workflow of its subagents.
+     * 
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #parallelServiceBuilder()} instead.
+     *             This method will be removed in version 2.0.
+     */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static ParallelAgentService<UntypedAgent> parallelBuilder() {
         return workflowAgentsBuilder().parallelBuilder();
     }
@@ -150,14 +183,42 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #parallelServiceBuilder(Class)} instead.
+     *             This method will be removed in version 2.0.
      */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static <T> ParallelAgentService<T> parallelBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().parallelBuilder(agentServiceClass);
     }
 
     /**
-     * Creates a builder for an untyped agent implementing a loop workflow of its subagents.
+     * Creates a proper Builder for an untyped agent implementing a parallel workflow of its subagents.
+     * This follows the Java Builder pattern conventions.
      */
+    public static ParallelAgentService.ParallelAgentServiceBuilder<UntypedAgent> parallelServiceBuilder() {
+        return ParallelAgentService.ParallelAgentServiceBuilder.builder();
+    }
+
+    /**
+     * Creates a proper Builder for an agent implementing a parallel workflow of its subagents
+     * that can be invoked in a strongly typed way through the provided agent service interface.
+     * This follows the Java Builder pattern conventions.
+     *
+     * @param agentServiceClass the class of the agent service
+     */
+    public static <T> ParallelAgentService.ParallelAgentServiceBuilder<T> parallelServiceBuilder(Class<T> agentServiceClass) {
+        return ParallelAgentService.ParallelAgentServiceBuilder.builder(agentServiceClass);
+    }
+
+    /**
+     * Creates a builder for an untyped agent implementing a loop workflow of its subagents.
+     * 
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #loopServiceBuilder()} instead.
+     *             This method will be removed in version 2.0.
+     */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static LoopAgentService<UntypedAgent> loopBuilder() {
         return workflowAgentsBuilder().loopBuilder();
     }
@@ -167,14 +228,42 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #loopServiceBuilder(Class)} instead.
+     *             This method will be removed in version 2.0.
      */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static <T> LoopAgentService<T> loopBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().loopBuilder(agentServiceClass);
     }
 
     /**
-     * Creates a builder for an untyped agent implementing a conditional workflow of its subagents.
+     * Creates a proper Builder for an untyped agent implementing a loop workflow of its subagents.
+     * This follows the Java Builder pattern conventions.
      */
+    public static LoopAgentService.LoopAgentServiceBuilder<UntypedAgent> loopServiceBuilder() {
+        return LoopAgentService.LoopAgentServiceBuilder.builder();
+    }
+
+    /**
+     * Creates a proper Builder for an agent implementing a loop workflow of its subagents
+     * that can be invoked in a strongly typed way through the provided agent service interface.
+     * This follows the Java Builder pattern conventions.
+     *
+     * @param agentServiceClass the class of the agent service
+     */
+    public static <T> LoopAgentService.LoopAgentServiceBuilder<T> loopServiceBuilder(Class<T> agentServiceClass) {
+        return LoopAgentService.LoopAgentServiceBuilder.builder(agentServiceClass);
+    }
+
+    /**
+     * Creates a builder for an untyped agent implementing a conditional workflow of its subagents.
+     * 
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #conditionalServiceBuilder()} instead.
+     *             This method will be removed in version 2.0.
+     */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static ConditionalAgentService<UntypedAgent> conditionalBuilder() {
         return workflowAgentsBuilder().conditionalBuilder();
     }
@@ -184,15 +273,43 @@ public class AgenticServices {
      * that can be invoked in a strongly typed way through the provided agent service interface.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #conditionalServiceBuilder(Class)} instead.
+     *             This method will be removed in version 2.0.
      */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static <T> ConditionalAgentService<T> conditionalBuilder(Class<T> agentServiceClass) {
         return workflowAgentsBuilder().conditionalBuilder(agentServiceClass);
     }
 
     /**
+     * Creates a proper Builder for an untyped agent implementing a conditional workflow of its subagents.
+     * This follows the Java Builder pattern conventions.
+     */
+    public static ConditionalAgentService.ConditionalAgentServiceBuilder<UntypedAgent> conditionalServiceBuilder() {
+        return ConditionalAgentService.ConditionalAgentServiceBuilder.builder();
+    }
+
+    /**
+     * Creates a proper Builder for an agent implementing a conditional workflow of its subagents
+     * that can be invoked in a strongly typed way through the provided agent service interface.
+     * This follows the Java Builder pattern conventions.
+     *
+     * @param agentServiceClass the class of the agent service
+     */
+    public static <T> ConditionalAgentService.ConditionalAgentServiceBuilder<T> conditionalServiceBuilder(Class<T> agentServiceClass) {
+        return ConditionalAgentService.ConditionalAgentServiceBuilder.builder(agentServiceClass);
+    }
+
+    /**
      * Creates a builder for a supervisor agent service that can be used to manage and supervise other agents.
      * This is useful for building complex agentic systems where one agent oversees the execution of others.
+     * 
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #supervisorServiceBuilder()} instead.
+     *             This method will be removed in version 2.0.
      */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static SupervisorAgentService<SupervisorAgent> supervisorBuilder() {
         return SupervisorAgentServiceImpl.builder();
     }
@@ -202,9 +319,31 @@ public class AgenticServices {
      * This is useful for building complex agentic systems where one agent oversees the execution of others.
      *
      * @param agentServiceClass the class of the agent service
+     * @deprecated This method returns an interface instead of a proper Builder class.
+     *             Use {@link #supervisorServiceBuilder(Class)} instead.
+     *             This method will be removed in version 2.0.
      */
+    @Deprecated(since = "1.4.0", forRemoval = true)
     public static <T> SupervisorAgentService<T> supervisorBuilder(Class<T> agentServiceClass) {
         return SupervisorAgentServiceImpl.builder(agentServiceClass);
+    }
+
+    /**
+     * Creates a proper Builder for a supervisor agent service that can be used to manage and supervise other agents.
+     * This follows the Java Builder pattern conventions.
+     */
+    public static SupervisorAgentService.SupervisorAgentServiceBuilder<UntypedAgent> supervisorServiceBuilder() {
+        return SupervisorAgentService.SupervisorAgentServiceBuilder.builder();
+    }
+
+    /**
+     * Creates a proper Builder for a supervisor agent service that can be used to manage and supervise other agents.
+     * This follows the Java Builder pattern conventions.
+     *
+     * @param agentServiceClass the class of the agent service
+     */
+    public static <T> SupervisorAgentService.SupervisorAgentServiceBuilder<T> supervisorServiceBuilder(Class<T> agentServiceClass) {
+        return SupervisorAgentService.SupervisorAgentServiceBuilder.builder(agentServiceClass);
     }
 
     /**
