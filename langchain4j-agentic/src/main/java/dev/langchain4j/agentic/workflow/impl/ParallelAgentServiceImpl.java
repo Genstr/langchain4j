@@ -6,7 +6,7 @@ import dev.langchain4j.agentic.internal.AbstractAgentInvocationHandler;
 import dev.langchain4j.agentic.internal.AbstractService;
 import dev.langchain4j.agentic.internal.AgentSpecification;
 import dev.langchain4j.agentic.internal.AgenticScopeOwner;
-import dev.langchain4j.agentic.workflow.ParallelAgentService;
+import dev.langchain4j.agentic.workflow.ParallelAgentBuilder;
 import dev.langchain4j.internal.DefaultExecutorProvider;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
@@ -18,7 +18,7 @@ import java.util.concurrent.Future;
 
 import static dev.langchain4j.agentic.internal.AgentUtil.validateAgentClass;
 
-public class ParallelAgentServiceImpl<T> extends AbstractService<T, ParallelAgentService<T>> implements ParallelAgentService<T> {
+public class ParallelAgentServiceImpl<T> extends AbstractService<T, ParallelAgentBuilder<T>> implements ParallelAgentBuilder<T> {
 
     private Executor executor;
 

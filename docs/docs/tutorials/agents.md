@@ -8,6 +8,18 @@ sidebar_position: 7
 This section describes how to build agentic AI applications using the `langchain4j-agentic` module. Please note that the whole module has to be considered experimental and is subject to change in future releases.
 :::
 
+:::tip Deprecated workflow factory names
+The original workflow factory methods `sequenceBuilder()`, `parallelBuilder()`, `loopBuilder()`, `conditionalBuilder()`, `supervisorBuilder()` and `a2aBuilder()` have been deprecated in favor of more explicit names:
+- `sequentialAgentBuilder()`
+- `parallelAgentBuilder()`
+- `loopAgentBuilder()`
+- `conditionalAgentBuilder()`
+- `supervisorAgentBuilder()`
+- `a2aClientBuilder()`
+
+The old methods still work and delegate to the new ones; please migrate your code when convenient.
+:::
+
 ## Agentic systems
 
 Although there is no universally agreed definition of an AI agent, several emerging patterns demonstrate how to coordinate and combine the capabilities of multiple AI services to create AI-infused applications that can accomplish more complex tasks. These patterns are often referred to as "agentic systems" or "agentic AI". They typically involve the use of large language models (LLMs) to orchestrate the execution of tasks, manage tool usage, and maintain context across interactions.
@@ -118,7 +130,7 @@ StyleEditor styleEditor = AgenticServices
         .build();
 
 UntypedAgent novelCreator = AgenticServices
-        .sequenceBuilder()
+        .sequentialAgentBuilder() // was sequenceBuilder()
         .subAgents(creativeWriter, audienceEditor, styleEditor)
         .outputName("story")
         .build();
@@ -157,7 +169,7 @@ so that the `novelCreator` agent can be created and used as follows:
 
 ```java
 NovelCreator novelCreator = AgenticServices
-        .sequenceBuilder(NovelCreator.class)
+        .sequentialAgentBuilder(NovelCreator.class) // was sequenceBuilder(NovelCreator.class)
         .subAgents(creativeWriter, audienceEditor, styleEditor)
         .outputName("story")
         .build();
@@ -203,7 +215,7 @@ StyleScorer styleScorer = AgenticServices
         .build();
 
 UntypedAgent styleReviewLoop = AgenticServices
-        .loopBuilder()
+        .loopAgentBuilder() // was loopBuilder()
         .subAgents(styleScorer, styleEditor)
         .maxIterations(5)
         .exitCondition( agenticScope -> agenticScope.readState("score", 0.0) >= 0.8)
@@ -232,7 +244,7 @@ CreativeWriter creativeWriter = AgenticServices
         .build();
 
 StyledWriter styledWriter = AgenticServices
-        .sequenceBuilder(StyledWriter.class)
+        .sequentialAgentBuilder(StyledWriter.class) // was sequenceBuilder(StyledWriter.class)
         .subAgents(creativeWriter, styleReviewLoop)
         .outputName("story")
         .build();
@@ -289,19 +301,16 @@ MovieExpert movieExpert = AgenticServices
         .build();
 
 EveningPlannerAgent eveningPlannerAgent = AgenticServices
-        .parallelBuilder(EveningPlannerAgent.class)
+        .parallelAgentBuilder(EveningPlannerAgent.class) // was parallelBuilder(...)
         .subAgents(foodExpert, movieExpert)
         .executor(Executors.newFixedThreadPool(2))
         .outputName("plans")
         .output(agenticScope -> {
             List<String> movies = agenticScope.readState("movies", List.of());
             List<String> meals = agenticScope.readState("meals", List.of());
-
             List<EveningPlan> moviesAndMeals = new ArrayList<>();
             for (int i = 0; i < movies.size(); i++) {
-                if (i >= meals.size()) {
-                    break;
-                }
+                if (i >= meals.size()) break;
                 moviesAndMeals.add(new EveningPlan(movies.get(i), meals.get(i)));
             }
             return moviesAndMeals;
@@ -388,14 +397,14 @@ TechnicalExpert technicalExpert = AgenticServices
         .outputName("response")
         .build();
 
-UntypedAgent expertsAgent = AgenticServices.conditionalBuilder()
+UntypedAgent expertsAgent = AgenticServices.conditionalAgentBuilder() // was conditionalBuilder()
         .subAgents( agenticScope -> agenticScope.readState("category", RequestCategory.UNKNOWN) == RequestCategory.MEDICAL, medicalExpert)
         .subAgents( agenticScope -> agenticScope.readState("category", RequestCategory.UNKNOWN) == RequestCategory.LEGAL, legalExpert)
         .subAgents( agenticScope -> agenticScope.readState("category", RequestCategory.UNKNOWN) == RequestCategory.TECHNICAL, technicalExpert)
         .build();
 
 ExpertRouterAgent expertRouterAgent = AgenticServices
-        .sequenceBuilder(ExpertRouterAgent.class)
+        .sequentialAgentBuilder(ExpertRouterAgent.class) // was sequenceBuilder(...)
         .subAgents(routerAgent, expertsAgent)
         .outputName("response")
         .build();
@@ -423,7 +432,7 @@ For instance, if a necessary argument is omitted from the very first example of 
 
 ```java
 UntypedAgent novelCreator = AgenticServices
-        .sequenceBuilder()
+        .sequentialAgentBuilder()
         .subAgents(creativeWriter, audienceEditor, styleEditor)
         .outputName("story")
         .build();
@@ -445,7 +454,7 @@ dev.langchain4j.agentic.agent.MissingArgumentException: Missing argument: topic
 To solve this problem, in this case it is possible to handle this error and recover from it configuring the agent with an appropriate `errorHandler` that provides the agenticScope with the missing argument as follows.
 
 ```java
-UntypedAgent novelCreator = AgenticServices.sequenceBuilder()
+UntypedAgent novelCreator = AgenticServices.sequentialAgentBuilder()
         .subAgents(creativeWriter, audienceEditor, styleEditor)
         .errorHandler(errorContext -> {
             if (errorContext.agentName().equals("generateStory") &&
@@ -817,7 +826,7 @@ ExchangeAgent exchange = AgenticServices
         .build();
 
 SupervisorAgent bankSupervisor = AgenticServices
-        .supervisorBuilder()
+        .supervisorAgentBuilder() // was supervisorBuilder()
         .chatModel(PLANNER_MODEL)
         .subAgents(withdrawAgent, creditAgent, exchangeAgent)
         .responseStrategy(SupervisorResponseStrategy.SUMMARY)
@@ -995,7 +1004,7 @@ CreditAgent creditAgent = AgenticServices
         .build();
 
 SupervisorAgent bankSupervisor = AgenticServices
-        .supervisorBuilder()
+        .supervisorAgentBuilder()
         .chatModel(PLANNER_MODEL)
         .subAgents(withdrawAgent, creditAgent, new ExchangeOperator())
         .build();
@@ -1057,7 +1066,7 @@ HumanInTheLoop humanInTheLoop = AgenticServices
         .build();
 
 SupervisorAgent horoscopeAgent = AgenticServices
-        .supervisorBuilder()
+        .supervisorAgentBuilder()
         .chatModel(PLANNER_MODEL)
         .subAgents(astrologyAgent, humanInTheLoop)
         .build();
@@ -1086,7 +1095,7 @@ For instance if the `CreativeWriter` agent used in the first example was defined
 
 ```java
 UntypedAgent creativeWriter = AgenticServices
-        .a2aBuilder(A2A_SERVER_URL)
+        .a2aClientBuilder(A2A_SERVER_URL) // was a2aBuilder(...)
         .inputNames("topic")
         .outputName("story")
         .build();
@@ -1108,7 +1117,7 @@ so that it can be used in a more type-safe way, and the input names are automati
 
 ```java
 A2ACreativeWriter creativeWriter = AgenticServices
-        .a2aBuilder(A2A_SERVER_URL, A2ACreativeWriter.class)
+        .a2aClientBuilder(A2A_SERVER_URL, A2ACreativeWriter.class) // was a2aBuilder(...)
         .outputName("story")
         .build();
 ```

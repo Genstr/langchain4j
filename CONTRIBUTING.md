@@ -72,3 +72,11 @@ Please note that we do not have the capacity to review PRs immediately. We ask f
 # Guidelines on changing an existing embedding store integration
 
 - Ensure that your changes are backwards compatible. `Embedding`s and `TextSegment`s persisted with the latest released version of LangChain4j should still work.
+
+
+## Python support in IntelliJ IDEA
+
+If you want to use Python locally alongside this Java/Kotlin project (e.g., for scripts or experiments), see:
+- docs/python/intellij-python-setup.md
+
+Please do not commit IDE-specific files (.idea) or virtual environments (.venv). Discuss any plan to add Python modules to the repository with maintainers first.

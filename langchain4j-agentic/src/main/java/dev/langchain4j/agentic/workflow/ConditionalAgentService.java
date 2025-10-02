@@ -5,6 +5,10 @@ import java.util.function.Predicate;
 import dev.langchain4j.agentic.scope.AgenticScope;
 import dev.langchain4j.agentic.internal.AgentExecutor;
 
+/**
+ * @deprecated Use {@link ConditionalAgentBuilder} obtained via AgenticServices.conditionalBuilder() instead.
+ */
+@Deprecated(forRemoval = false)
 public interface ConditionalAgentService<T> extends WorkflowService<ConditionalAgentService<T>, T> {
 
     ConditionalAgentService<T> subAgents(Predicate<AgenticScope> condition, Object... agents);

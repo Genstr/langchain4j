@@ -1,11 +1,7 @@
 package dev.langchain4j.agentic.workflow.impl;
 
 import dev.langchain4j.agentic.UntypedAgent;
-import dev.langchain4j.agentic.workflow.ConditionalAgentService;
-import dev.langchain4j.agentic.workflow.LoopAgentService;
-import dev.langchain4j.agentic.workflow.ParallelAgentService;
-import dev.langchain4j.agentic.workflow.SequentialAgentService;
-import dev.langchain4j.agentic.workflow.WorkflowAgentsBuilder;
+import dev.langchain4j.agentic.workflow.*;
 
 public enum WorkflowAgentsBuilderImpl implements WorkflowAgentsBuilder {
 

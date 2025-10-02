@@ -3,6 +3,10 @@ package dev.langchain4j.agentic.workflow;
 import dev.langchain4j.agentic.scope.AgenticScope;
 import java.util.function.Predicate;
 
+/**
+ * @deprecated Use {@link LoopAgentBuilder} obtained via AgenticServices.loopBuilder() instead.
+ */
+@Deprecated(forRemoval = false)
 public interface LoopAgentService<T> extends WorkflowService<LoopAgentService<T>, T> {
 
     LoopAgentService<T> maxIterations(int maxIterations);

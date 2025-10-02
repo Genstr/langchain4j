@@ -8,7 +8,7 @@ import dev.langchain4j.agentic.internal.AbstractService;
 import dev.langchain4j.agentic.internal.AgentExecutor;
 import dev.langchain4j.agentic.internal.AgentSpecification;
 import dev.langchain4j.agentic.internal.AgenticScopeOwner;
-import dev.langchain4j.agentic.workflow.LoopAgentService;
+import dev.langchain4j.agentic.workflow.LoopAgentBuilder;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 
 import static dev.langchain4j.agentic.internal.AgentUtil.validateAgentClass;
 
-public class LoopAgentServiceImpl<T> extends AbstractService<T, LoopAgentService<T>> implements LoopAgentService<T> {
+public class LoopAgentServiceImpl<T> extends AbstractService<T, LoopAgentBuilder<T>> implements LoopAgentBuilder<T> {
 
     private int maxIterations = Integer.MAX_VALUE;
     private Predicate<AgenticScope> exitCondition = state -> false;

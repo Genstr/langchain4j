@@ -8,6 +8,10 @@ import dev.langchain4j.model.chat.ChatModel;
 import java.util.List;
 import java.util.function.Function;
 
+/**
+ * @deprecated Use {@link SupervisorAgentBuilder} via AgenticServices.supervisorBuilder() instead.
+ */
+@Deprecated(forRemoval = false)
 public interface SupervisorAgentService<T> {
 
     T build();

@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 import static dev.langchain4j.agentic.internal.AgentUtil.validateAgentClass;
 
 public class SupervisorAgentServiceImpl<T> extends AbstractService<T, SupervisorAgentServiceImpl<T>>
-        implements SupervisorAgentService<T> {
+        implements SupervisorAgentBuilder<T> {
 
     private static final Logger LOG = LoggerFactory.getLogger(SupervisorAgentServiceImpl.class);
     public static final String SUPERVISOR_CONTEXT_KEY = "supervisorContext";
@@ -186,11 +186,11 @@ public class SupervisorAgentServiceImpl<T> extends AbstractService<T, Supervisor
         }
     }
 
-    public static SupervisorAgentService<SupervisorAgent> builder() {
+    public static SupervisorAgentServiceImpl<SupervisorAgent> builder() {
         return new SupervisorAgentServiceImpl<>(SupervisorAgent.class, null);
     }
 
-    public static <T> SupervisorAgentService<T> builder(Class<T> agentServiceClass) {
+    public static <T> SupervisorAgentServiceImpl<T> builder(Class<T> agentServiceClass) {
         return new SupervisorAgentServiceImpl<>(agentServiceClass, validateAgentClass(agentServiceClass, false));
     }
 
